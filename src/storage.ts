@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { attemptSchema, date, defaults, questionSchema, scoreAssessment, sessionSchema, settingsSchema, validateAssessment, type Attempt, type Question, type Session, type Settings } from './domain'
 
 interface AudioRecord { id: string; attemptId: string; blob: Blob; mimeType: string }
+const questionBankSetup = { id: 'initial-question-bank' } as const
 
 function stripSkippedAnswer(attempt: Attempt) {
   if (attempt.status !== 'skipped') return attempt
@@ -23,6 +24,7 @@ export class TrainerDb extends Dexie {
   attempts!: EntityTable<Attempt, 'id'>
   audio!: EntityTable<AudioRecord, 'id'>
   settings!: EntityTable<Settings, 'id'>
+  setup!: EntityTable<typeof questionBankSetup, 'id'>
   constructor(name = 'interview-trainer') {
     super(name)
     this.version(1).stores({
@@ -42,9 +44,22 @@ export class TrainerDb extends Dexie {
         await skipped.modify((attempt, context) => { context.value = stripSkippedAnswer(attempt) })
       }
     })
+    this.version(4).stores({ setup: 'id' })
   }
 }
 export const db = new TrainerDb()
+
+export function initializeQuestionBank(load: () => Question[], store = db) {
+  return store.transaction('rw', store.questions, store.setup, async () => {
+    if (await store.setup.get(questionBankSetup.id)) return
+    if (!(await store.questions.count())) {
+      await store.questions.bulkAdd(load().map((question, position) => ({
+        ...question, position, instanceId: crypto.randomUUID(),
+      })))
+    }
+    await store.setup.add(questionBankSetup)
+  })
+}
 
 export class WriteConflict extends Error {
   constructor() { super('Dane zmieniły się w innej karcie.') }
@@ -151,9 +166,12 @@ export function deleteAttempts(id?: string) {
   })
 }
 export function resetData() {
-  return db.transaction('rw', db.tables, async () => {
-    for (const table of db.tables) await table.clear()
-  })
+  return db.transaction('rw', db.tables, () => clearPersonalData(db))
+}
+
+async function clearPersonalData(store: TrainerDb) {
+  for (const table of [store.questions, store.sessions, store.attempts, store.audio, store.settings]) await table.clear()
+  await store.setup.put(questionBankSetup)
 }
 
 export const backupMaxBytes = 50 * 1024 * 1024
@@ -216,7 +234,7 @@ export function serializeBackup(backup: Backup) {
 
 export function restoreBackup(backup: Backup, audioRetentionConfirmed = false, store = db) {
   return store.transaction('rw', store.tables, async () => {
-    for (const table of store.tables) await table.clear()
+    await clearPersonalData(store)
     await store.questions.bulkAdd(backup.questions)
     await store.sessions.bulkAdd(backup.sessions)
     await store.attempts.bulkAdd(backup.attempts)

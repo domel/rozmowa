@@ -68,3 +68,11 @@ Migracja IndexedDB v3 usuwa transkrypcje, metadane przetwarzania i ewentualne au
 Inicjalizacja modeli blokuje również próby pobrania przez Cache API poza jawną operacją pobierania. WebLLM sprawdza i usuwa pliki przez lokalny CacheStorage. Usuwanie cache jest zatwierdzane przed rozpoczęciem. Jeśli operacja zostanie przerwana, pliki usunięte przed przerwaniem pozostają usunięte. Wyjście z ustawień kończy pracę workera obsługującego cache Whisper.
 
 Na Node.js 24.13.0 przeszły `npm run lint`, `npm run typecheck`, `npm run test` (18/18) oraz `npm run test:e2e -- --workers=1` (17/17 na produkcyjnym buildzie). Testy cache użyły rzeczywistych skryptów workerów z przechwyceniem pobrań i kontrolowanymi rekordami cache. Test powłoki PWA sprawdził ponowne otwarcie widoku offline pod ścieżką projektu. W tej rundzie nie uruchamiano rzeczywistej inferencji, ponownego startu z wagami offline ani testów Androida i jakości modeli.
+
+## Bank Białystok na GitHub Pages
+
+Po zgodzie właściciela zestaw 100 pytań dołączono w oryginalnym brzmieniu jako `public/examples/bialystok.pl.csv`. Migracja IndexedDB v4 zapisuje stan inicjalizacji jednorazowego importu startowego. Istniejące banki mogą dołączyć zestaw z podglądem konfliktów, a po resecie lub przywróceniu kopii import pozostaje dostępny z Banku pytań. Odpowiedzi wzorcowe pokazują datę stanu i źródło zgodnie z dostarczonym materiałem.
+
+Pierwsze wdrożenie potwierdziło działanie publicznego adresu i ponowne otwarcie historii offline. Pierwsze CI ujawniło wyścig w teście wznawiania szkicu. Selekcja kategorii w teście czeka teraz na widok konfiguracji sesji.
+
+Lokalnie przeszły ESLint, TypeScript, Vitest 19/19 i Playwright 18/18 wraz z buildem produkcyjnym. Test przeglądarkowy potwierdził dostępność 100 pytań na czystym profilu oraz ponowny import po resecie bez połączenia z siecią.

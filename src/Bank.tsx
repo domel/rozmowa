@@ -3,6 +3,7 @@ import { questionSchema, type Question } from './domain'
 import { csvLimit, parseCsv } from './csv'
 import { deleteQuestion, editQuestion, importQuestions, WriteConflict } from './storage'
 import { difficultyLabels, Notice, Panel } from './ui'
+import { bialystokCsv } from './question-bank'
 import sample from '../public/examples/questions.pl.csv?raw'
 
 const empty = () => ({
@@ -82,6 +83,8 @@ export function Bank({ questions, refresh }: { questions: Question[]; refresh: (
           try { prepare(new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()), delimiter) }
           catch { setPreview(undefined); setRaw(''); setStatus('Wybierz prawidłowy plik CSV w UTF-8.') }
         }}/></label>
+        <button disabled={busy} onClick={() => prepare(bialystokCsv, ';')}>Wczytaj zestaw Białystok (100 pytań)</button>
+        <a href={import.meta.env.BASE_URL + 'examples/bialystok.pl.csv'} download>Pobierz CSV Białystok</a>
         <button disabled={busy} onClick={() => prepare(sample, ';')}>Wczytaj zestaw przykładowy</button>
         <a href={import.meta.env.BASE_URL + 'examples/questions.pl.csv'} download>Pobierz przykładowy CSV</a>
       </div>

@@ -27,7 +27,9 @@ GitHub Pages wymaga wybrania GitHub Actions w ustawieniach Pages repozytorium. W
 
 ## Bank pytań
 
-Wybierz **Bank pytań → Plik lokalny**, sprawdź podgląd i kliknij **Importuj poprawne pytania**. Dostępny jest wbudowany zestaw dziesięciu neutralnych pytań. Własny CSV wczytasz przez tę samą kontrolkę. Aplikacja importuje go lokalnie.
+Przy pierwszym uruchomieniu pusty bank otrzymuje zestaw **Białystok** z 100 polskimi pytaniami. Zawiera odpowiedzi wzorcowe, kryteria, kategorie oraz daty i źródła z przekazanego CSV. Przy istniejącym banku wybierz **Bank pytań → Wczytaj zestaw Białystok (100 pytań)** i zatwierdź import. Istniejące ID są domyślnie pomijane. Zestaw można też pobrać jako CSV. Import działa offline po zapisaniu powłoki PWA.
+
+Własny CSV wczytasz lokalnie przez **Bank pytań → Plik lokalny**. Dostępny jest także zestaw dziesięciu neutralnych pytań przykładowych.
 
 CSV musi być zapisany w UTF-8 z nagłówkiem. Wymagane kolumny to `question` i `reference_answer`. Opcjonalne kolumny obejmują `id`, `category`, `required_concepts`, `optional_concepts`, `critical_errors`, `difficulty`, `time_seconds`, `source`, `as_of` i `language`. Rozdziel listy znakiem `|`. Trudność przyjmuje `easy`, `medium`, `hard`. Język to `pl`, a data stanu na dzień ma format `YYYY-MM-DD`. Czas odpowiedzi to 15–180 s. Limit importu to 5 MiB i 5000 rekordów. Podgląd pokazuje konflikty ID. Zastąpienie istniejącego pytania zwiększa rewizję i pozostawia historyczną migawkę.
 

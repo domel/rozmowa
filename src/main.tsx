@@ -2,7 +2,8 @@ import { StrictMode, useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import { compareBankOrder, defaults, type Attempt, type Question, type Session, type Settings } from './domain'
-import { db } from './storage'
+import { db, initializeQuestionBank } from './storage'
+import { builtInQuestions } from './question-bank'
 import { Bank } from './Bank'
 import { History } from './History'
 import { Practice, type PracticeDraft } from './Practice'
@@ -23,10 +24,15 @@ function App() {
   const [error, setError] = useState('')
   const [newVersion, setNewVersion] = useState(updateAvailable)
   const recording = useRef(false)
+  const bankInitialized = useRef(false)
   const drafts = useRef(new Map<string, PracticeDraft>())
   const setRecording = useCallback((value: boolean) => { recording.current = value }, [])
   const refresh = useCallback(async () => {
     try {
+      if (!bankInitialized.current) {
+        await initializeQuestionBank(builtInQuestions)
+        bankInitialized.current = true
+      }
       const current = await db.transaction('r', db.questions, db.attempts, db.sessions, db.settings, async () => ({
         questions: (await db.questions.toArray()).sort(compareBankOrder), attempts: await db.attempts.orderBy('createdAt').reverse().toArray(),
         sessions: await db.sessions.orderBy('createdAt').reverse().toArray(), settings: await db.settings.get('preferences') ?? defaults,
@@ -76,12 +82,12 @@ function App() {
         <section className="hero">
           <p className="eyebrow">SAMODZIELNY TRENING</p>
           <h1>Przećwicz rozmowę<br/>kwalifikacyjną.</h1>
-          <p>Pracuj z własnymi pytaniami. Odpowiadaj głosem lub tekstem i sprawdzaj swoje postępy.</p>
+          <p>Ćwicz z zestawem 100 pytań z Białegostoku lub dodaj własny CSV. Odpowiadaj głosem lub tekstem.</p>
           <div className="actions"><a className="button primary" href="#trening">Rozpocznij trening</a><a className="button" href="#bank">Przejdź do banku pytań</a></div>
         </section>
         <div className="metrics"><div><strong>{data.questions.length}</strong><span>Pytania w banku</span></div><div><strong>{data.attempts.length}</strong><span>Zapisane próby</span></div>
           <div><strong>Tekst</strong><span>Dostępny bez modeli</span></div></div>
-        {!data.questions.length && <section className="panel"><h2>Zacznij od przykładowych pytań</h2><p>Załaduj zestaw dziesięciu polskich pytań lub zaimportuj własny CSV.</p><a href="#bank">Otwórz bank pytań</a></section>}
+        {!data.questions.length && <section className="panel"><h2>Dodaj pytania do treningu</h2><p>Wczytaj zestaw Białystok lub zaimportuj własny CSV.</p><a href="#bank">Otwórz bank pytań</a></section>}
         <section className="panel"><h2>Trening na tym urządzeniu</h2><p>Odpowiedzi i nagrania są przetwarzane lokalnie. Modele do transkrypcji i oceny możesz przygotować w ustawieniach.</p><a href="#modele">Sprawdź modele i zgodność urządzenia</a></section>
       </>}
       {data && page === 'bank' && <Bank questions={data.questions} refresh={refresh}/>}

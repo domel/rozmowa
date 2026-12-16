@@ -5,8 +5,9 @@ import { parseCsv, exportHistoryCsv } from '../src/csv'
 import { mixMono } from '../src/audio'
 import { defaults, scoreAssessment, selectQuestions, SYSTEM_PROMPT, transition, validateAssessment, type Assessment, type Attempt, type Session } from '../src/domain'
 import { assess } from '../src/models'
+import { builtInQuestions } from '../src/question-bank'
 import { gateNetwork } from '../src/worker-network'
-import { backupMaxBytes, finishSession, importQuestions, parseBackup, restoreBackup, saveAttempt, serializeBackup, TrainerDb, WriteConflict } from '../src/storage'
+import { backupMaxBytes, finishSession, importQuestions, initializeQuestionBank, parseBackup, restoreBackup, saveAttempt, serializeBackup, TrainerDb, WriteConflict } from '../src/storage'
 
 const question = () => parseCsv('id;question;reference_answer;required_concepts;critical_errors\na;Czym jest klucz obcy?;Integralność.;integralność;Klucz obcy jest unikalny').questions[0]
 const grade: Assessment = {
@@ -15,6 +16,25 @@ const grade: Assessment = {
   errors: [], criticalErrors: [], strengths: [], feedback: 'Częściowa odpowiedź.', recommendation: 'Dodaj przykład.',
 }
 const reply = (value: unknown = grade, finish = 'stop') => ({ content: JSON.stringify(value), finish })
+
+it('ładuje kompletny zestaw Białystok tylko raz i zachowuje istniejący bank', async () => {
+  const first = new TrainerDb(crypto.randomUUID())
+  const existing = new TrainerDb(crypto.randomUUID())
+  const load = vi.fn(builtInQuestions)
+  try {
+    await Promise.all([initializeQuestionBank(load, first), initializeQuestionBank(load, first)])
+    expect(await first.questions.count()).toBe(100)
+    expect(load).toHaveBeenCalledTimes(1)
+    await first.questions.delete(builtInQuestions()[0].id)
+    await initializeQuestionBank(load, first)
+    expect(await first.questions.count()).toBe(99)
+
+    await importQuestions([question()], false, existing)
+    await initializeQuestionBank(load, existing)
+    expect(await existing.questions.count()).toBe(1)
+    expect(load).toHaveBeenCalledTimes(1)
+  } finally { await Promise.all([first.delete(), existing.delete()]) }
+})
 
 describe('CSV i historia', () => {
   it('T01 obsługuje BOM, cytaty, wielowierszowe pola, polskie znaki i granice', () => {

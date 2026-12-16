@@ -22,6 +22,8 @@ export function download(text: string, name: string, type: string) {
 }
 export function Reference({ question }: { question: Question }) {
   return <div className="reference"><h3>Odpowiedź wzorcowa</h3><p>{question.referenceAnswer}</p>
+    {question.asOf && <p className="muted">Data stanu podana w zestawie: <time dateTime={question.asOf}>{question.asOf}</time></p>}
+    {question.source && <p className="muted">Źródło podane w zestawie: {question.source}</p>}
     {!!question.requiredConcepts.length && <><h4>Sprawdź, czy odpowiedź zawiera</h4>
       <ul>{question.requiredConcepts.map((text, i) => <li key={i}>{text}</li>)}</ul></>}</div>
 }

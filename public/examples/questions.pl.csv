@@ -1,0 +1,11 @@
+id;category;question;reference_answer;required_concepts;critical_errors;difficulty;time_seconds
+sql-01;Informatyka;Czym jest klucz obcy?;Ograniczenie wskazujące klucz w tabeli docelowej i zapewniające integralność referencyjną.;odwołanie do klucza|integralność referencyjna;każdy klucz obcy musi być unikalny;medium;60
+git-01;Informatyka;Co zapisuje commit w Git?;Commit zapisuje migawkę zawartości śledzonych plików z indeksu oraz metadane i powiązanie z rodzicem.;migawka|indeks;;easy;60
+http-01;Informatyka;Co oznacza kod HTTP 404?;Serwer nie odnalazł żądanego zasobu.;brak zasobu;;easy;45
+test-01;Informatyka;Czym różni się test jednostkowy od integracyjnego?;Test jednostkowy bada niewielką jednostkę w izolacji. Integracyjny sprawdza współpracę komponentów.;izolacja|współpraca;;medium;60
+cache-01;Informatyka;Jakie ryzyko wprowadza pamięć podręczna?;Zapisana wartość może się zdezaktualizować. Trzeba określić czas ważności lub zasady unieważniania.;nieaktualne dane|unieważnianie;;medium;75
+team-01;Ogólne;Jak wyjaśnisz opóźnienie projektu zespołowi?;Podaj zweryfikowaną przyczynę, wpływ na termin oraz plan dalszych działań i aktualizacji.;przyczyna|wpływ|plan;;medium;90
+team-02;Ogólne;Jak opowiesz o rozwiązanym konflikcie?;Opisz sytuację, własne działania i wynik. Uwzględnij perspektywę drugiej strony.;sytuacja|działanie|wynik;;medium;90
+work-01;Ogólne;Jak ustalasz priorytety przy kilku pilnych zadaniach?;Porównaj wpływ, terminy i zależności. Uzgodnij kolejność i komunikuj zmiany.;wpływ|terminy|uzgodnienie;;medium;90
+work-02;Ogólne;Jak przyjmujesz informację zwrotną?;Poproś o konkretne przykłady, upewnij się że rozumiesz oczekiwania i ustal działanie.;przykłady|działanie;;easy;75
+work-03;Ogólne;Jak podejmujesz decyzję przy niepełnych danych?;Określ cel i ryzyko, rozdziel fakty od założeń oraz zaplanuj weryfikację decyzji.;ryzyko|założenia|weryfikacja;;hard;120
